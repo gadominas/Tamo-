@@ -2,7 +2,7 @@
 name: Site
 on:
   push:
-    branches: [main]
+    branches: [master]
     paths: ['site/**', 'docs/media/intro.mp4', 'docs/icon-1024.png', 'docs/banner.png', '.github/workflows/site.yml']
   workflow_dispatch:
 permissions:
