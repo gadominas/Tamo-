@@ -4,6 +4,43 @@
   "script": "Dienynas.js",
   "releases": [
     {
+      "version": "1.16.0",
+      "date": "2026-11-29",
+      "title": "Pull to refresh",
+      "lt": {
+        "title": "Patraukite, kad atnaujintumėte"
+      },
+      "highlights": [
+        {
+          "icon": "⬇️",
+          "title": "Pull down to refresh",
+          "text": "Pull the day down from the top to load the latest from TAMO.",
+          "lt": {
+            "title": "Patraukite žemyn",
+            "text": "Patraukite dieną žemyn nuo viršaus ir įkelsite naujausią informaciją iš TAMO."
+          }
+        },
+        {
+          "icon": "🔄",
+          "title": "It tells you when to let go",
+          "text": "Release to refresh appears once you've pulled far enough; let go sooner and nothing happens.",
+          "lt": {
+            "title": "Pasako, kada paleisti",
+            "text": "Kai patraukiate pakankamai, pasirodo „Paleiskite, kad atnaujintumėte“; paleidus anksčiau nieko neįvyksta."
+          }
+        },
+        {
+          "icon": "🧘",
+          "title": "Never in the way",
+          "text": "It doesn't start over a sheet or a message, or when you swipe sideways.",
+          "lt": {
+            "title": "Netrukdo",
+            "text": "Neprasideda, kai atidarytas langas ar žinutė, ir kai braukiate į šoną."
+          }
+        }
+      ]
+    },
+    {
       "version": "1.15.0",
       "date": "2026-11-07",
       "title": "Built with, explained",

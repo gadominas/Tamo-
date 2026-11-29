@@ -2,6 +2,12 @@
 
 All notable changes to Dienynas+. Generated from `releases.json`; edit that file, not this one.
 
+## 1.16.0 (2026-11-29): Pull to refresh
+
+- ⬇️ **Pull down to refresh**: Pull the day down from the top to load the latest from TAMO.
+- 🔄 **It tells you when to let go**: Release to refresh appears once you've pulled far enough; let go sooner and nothing happens.
+- 🧘 **Never in the way**: It doesn't start over a sheet or a message, or when you swipe sideways.
+
 ## 1.15.0 (2026-11-07): Built with, explained
 
 - 🧩 **Know what's inside**: Tap any blueprint in Settings › Built with to see what it is, what it does, what it drives and why it matters.
