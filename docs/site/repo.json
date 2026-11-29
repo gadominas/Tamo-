@@ -21,6 +21,8 @@
     "lithuania"
   ],
   "install": {
+    "repo": "gadominas/Tamo-",
+    "branch": "master",
     "kept": "Your sign-in, settings and chat history are kept.",
     "firstRun": "Open it and sign in with your TAMO username and password."
   }

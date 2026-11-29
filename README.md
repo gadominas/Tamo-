@@ -21,35 +21,27 @@ Sign in with your TAMO account. Open today. Ask what's due.
 </div>
 <!-- header:end -->
 
+> [!NOTE]
+> Screenshots are rendered from the app's real interface with invented sample data. No real pupil, teacher or school appears in them. School content stays in Lithuanian, as TAMO writes it; the update sheet shows an example offer. The video is recorded from the real script in the Scriptable emulator, not on a phone, with the same invented data and the AI's answers scripted, so every recording is the same.
+
+> [!IMPORTANT]
+> **Unofficial.** Not affiliated with TAMO. Use it only with your own account and at your own risk. See [Disclaimer](#disclaimer).
+
+## See it in action
+
+<p align="center">
+  <a href="docs/media/intro.mp4"><img src="docs/media/intro-card.webp" width="31%" alt="Dienynas+ in action: today at a glance, homework by due date, the week's messages, then Ask about the coming tests"></a>
+</p>
+<p align="center"><a href="docs/media/intro.mp4"><b>▶ Watch the full intro</b></a> (0:32)</p>
+<p align="center">Or take the tour, with a school day you can tap through, on the <a href="https://gadominas.github.io/Tamo-/"><b>Dienynas+ site</b></a>.</p>
+
+## Screenshots
+
 <p align="center">
   <img src="docs/screenshots/01-today.png" width="31%" alt="Today screen: the English lesson in progress with minutes left, then today's six lessons with a grade on the first">
   <img src="docs/screenshots/02-ask.png" width="31%" alt="Ask: the question 'Any tests in the next two weeks?' answered by Claude with three dated tests">
   <img src="docs/screenshots/03-homework.png" width="31%" alt="Homework grouped by due date, with how many days are left and an attached file">
 </p>
-
-> [!NOTE]
-> Screenshots are rendered from the app's real interface with invented sample data. No real pupil, teacher or school appears in them. School content stays in Lithuanian, as TAMO writes it; the update sheet shows an example offer.
-
-> [!IMPORTANT]
-> **Unofficial.** Not affiliated with TAMO. Use it only with your own account and at your own risk. See [Disclaimer](#disclaimer).
-
-## Highlights
-
-- **Today on one screen.** The lesson in progress with minutes left (or the next one), today's lessons, what to prepare for the next school day, homework to do, today's messages, upcoming tests and what's new this week.
-- **✨ Ask about the week.** Ask in Lithuanian or English: *What's due tomorrow?* The answer comes only from the school data TAMO has for your child.
-- **Homework by due date.** Grouped from Later to Overdue, with days left, files and a To do / All / Done filter.
-- **Schedule.** The week with lessons per day; tap a lesson for its teacher, topic, homework, attachments and subject average.
-- **Messages.** A bar chart of the last 7 days with the unread part in yellow, messages grouped by day, and each message in a sheet.
-- **Grades.** Subject averages for the last 30 days on your school's grade scale (1–10, 1–7 or any other), recent grades, formative assessments and attendance.
-- **Children at the top.** With several children, the header shows just their round photos (initials and a short first name until a photo is added), so up to four fit; tap one to switch. The header shrinks as you scroll.
-- **🔔 Scheduled checks.** Run it from Shortcuts to be told about new homework, grades, messages and teacher notes; everything announced stays on Today until you mark it as seen.
-- **Lithuanian and English.** The interface, the widget and the alerts follow the language set in Settings.
-- **Home Screen widget.** The lesson now or next, homework due tomorrow, today's messages and the rest of the day, without grades or message text.
-- **Launch screen, Settings and dark mode.** The calendar logo draws itself on start; six palettes or Auto, three layouts, text size and headline font.
-- **Updates itself.** A new version offers itself with its three best features; your sign-in, settings and chats are kept.
-
-## Screenshots
-
 <p align="center">
   <img src="docs/screenshots/04-schedule.png" width="31%" alt="Schedule: this week with lessons per day and the current English lesson expanded to show teacher, topic, homework and subject average">
   <img src="docs/screenshots/05-messages.png" width="31%" alt="Messages: a 7-day bar chart with unread messages in yellow, then today's and yesterday's messages">
@@ -70,6 +62,21 @@ Sign in with your TAMO account. Open today. Ask what's due.
   <img src="docs/screenshots/14-dark.png" width="31%" alt="Dark mode: the Messages screen with a message about a museum trip open in a sheet">
   <img src="docs/screenshots/15-widget.png" width="31%" alt="Medium Home Screen widget: the English lesson now, the next lesson, homework due tomorrow, today's messages and lessons left">
 </p>
+
+## Highlights
+
+- **Today on one screen.** The lesson in progress with minutes left (or the next one), today's lessons, what to prepare for the next school day, homework to do, today's messages, upcoming tests and what's new this week.
+- **✨ Ask about the week.** Ask in Lithuanian or English: *What's due tomorrow?* The answer comes only from the school data TAMO has for your child.
+- **Homework by due date.** Grouped from Later to Overdue, with days left, files and a To do / All / Done filter.
+- **Schedule.** The week with lessons per day; tap a lesson for its teacher, topic, homework, attachments and subject average.
+- **Messages.** A bar chart of the last 7 days with the unread part in yellow, messages grouped by day, and each message in a sheet.
+- **Grades.** Subject averages for the last 30 days on your school's grade scale (1–10, 1–7 or any other), recent grades, formative assessments and attendance.
+- **Children at the top.** With several children, the header shows just their round photos (initials and a short first name until a photo is added), so up to four fit; tap one to switch. The header shrinks as you scroll.
+- **🔔 Scheduled checks.** Run it from Shortcuts to be told about new homework, grades, messages and teacher notes; everything announced stays on Today until you mark it as seen.
+- **Lithuanian and English.** The interface, the widget and the alerts follow the language set in Settings.
+- **Home Screen widget.** The lesson now or next, homework due tomorrow, today's messages and the rest of the day, without grades or message text.
+- **Launch screen, Settings and dark mode.** The calendar logo draws itself on start; six palettes or Auto, three layouts, text size and headline font.
+- **Updates itself.** A new version offers itself with its three best features; your sign-in, settings and chats are kept.
 
 ## Install
 
