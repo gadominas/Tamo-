@@ -159,7 +159,7 @@ The assistant is told to answer only from the school data, never to invent dates
 - all grades, formative assessments and attendance marks since 1 September
 - the school calendar, notices, and messages from the last 60 days, including the text of messages that were already read (unread ones stay unread)
 
-The data is refreshed automatically when it's more than a few hours old or from a previous day, or any time with **Refresh data**. How far back and ahead it reads is set in **Settings › What Ask reads**.
+The data is refreshed automatically when it's more than a few hours old or from a previous day, or any time with **Refresh data**, or by pulling the page down from the top until it says **Release to refresh**. How far back and ahead it reads is set in **Settings › What Ask reads**.
 
 **It remembers the conversation.** Every question is sent together with the whole conversation so far, so follow-ups like "and what did we decide?" work. The conversation is saved on the phone, separately for each child, and is still there next time you open the app. **Clear memory** (tap twice) deletes it and starts over.
 

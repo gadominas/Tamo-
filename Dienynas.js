@@ -30,7 +30,7 @@ const SESSION_TTL_MIN = 25;
 
 
 // This build's version. When releasing, bump it and add a matching entry to releases.json.
-const VERSION = '1.15.0';
+const VERSION = '1.16.0';
 const APP_ID = 'dienynasplus';   // unique per app, never changes
 const REPO_RAW = 'https://raw.githubusercontent.com/gadominas/Tamo-/master/';
 const SCRIPT_FILE = 'Dienynas.js';   // the script's file name in the repository
@@ -60,6 +60,7 @@ const BLUEPRINTS = [
   { id: 'widgets', name: 'Widgets', version: '1.1.1', since: '1.14.4' },
   { id: 'ai-invitation', name: 'AI invitation', version: '1.2.2', since: '1.15.0' },
   { id: 'usage-analytics', name: 'Anonymous usage analytics', version: '1.1.1', since: '1.15.0' },
+  { id: 'pull-to-refresh', name: 'Pull to refresh', version: '1.1.0', since: '1.16.0' },
 ];
 // What each blueprint is, shown when a Built with row is tapped (settings blueprint, Step 9).
 // Written by `node tools/about.js` in app-blueprints from the versions in BLUEPRINTS; never edit by hand.
@@ -72,6 +73,7 @@ const BLUEPRINT_ABOUT = {
   'widgets': { what: "The shared design for the app's Home Screen and Lock Screen widgets.", does: "Draws the app's logo and name, one headline figure or title, a few rows and an updated line, from the app's own data.", drives: "Every widget size, the Lock Screen versions, and the widget's settings.", why: "Widgets name their app, look like one family, say when their data is old, and never show a script error." },
   'ai-invitation': { what: "A short card that shows what AI adds to this app.", does: "While no AI key is set, it names three things AI can do here and takes you straight to adding a key; it comes back every few days at most, and Don't remind me again ends it.", drives: "The invitation at launch, and the hand-over to Settings › AI settings.", why: "Features that need a key are hidden without one, so they are easy to miss; this shows them without nagging or covering anything else." },
   'usage-analytics': { what: "Optional, anonymous counts of which features get used.", does: "Only after you say yes, it sends counts and fixed choices, never names, text, links or keys; turning it off stops sending and forgets the install ID.", drives: "The one-time question on the main page and Settings › Privacy.", why: "It shows what to improve next without collecting anything personal." },
+  'pull-to-refresh': { what: "Pull the screen down from the top to load the latest data, as in any iPhone app.", does: "A small pill follows your finger, says when to let go, spins while the app fetches, and goes away once the new data is on screen.", drives: "The app's main screens; never a sheet, the launch screen, or a task that mustn't be interrupted.", why: "Without it you'd have to find a refresh button every time you want to check for something new." },
 };
 
 const K = {
@@ -1687,6 +1689,15 @@ body.d-tiny .lesson .when{display:inline;margin-left:6px}
 .busy-dot{width:15px;height:15px;flex:none;border-radius:50%;border:2px solid var(--rule);border-top-color:var(--signal);animation:bdspin .8s linear infinite}
 @keyframes bdspin{to{transform:rotate(360deg)}}
 /* AI invitation (app-blueprints · ai-invitation): above Settings and the AI sheet, below the update sheet and the launch screen */
+/* Pull to refresh (app-blueprints · pull-to-refresh 1.1.0), in the app's palette */
+:root{--ptr-bg:var(--sheet);--ptr-fg:var(--ink);--ptr-accent:var(--signal)}
+#ptr{position:fixed;left:50%;top:env(safe-area-inset-top,0px);transform:translate(-50%,-60px);opacity:0;z-index:30;display:flex;align-items:center;gap:8px;background:var(--ptr-bg);color:var(--ptr-fg);padding:9px 15px;border-radius:999px;font-size:calc(13px * var(--ts,1));font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.28);pointer-events:none;transition:opacity .15s}
+#ptr .ptri{display:inline-block;font-size:calc(16px * var(--ts,1));line-height:1}
+#ptr.ready{color:var(--ptr-accent)}
+#ptr.busy{transition:transform .2s,opacity .15s}
+#ptr.busy .ptri{animation:ptr-spin .8s linear infinite}
+@keyframes ptr-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#ptr,#ptr.busy{transition:none}#ptr.busy .ptri{animation:none}}
 #aiinv{position:fixed;inset:0;z-index:47;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.45);animation:aiinvFade .25s ease both}
 #aiinv.out{animation:aiinvFadeOut .24s ease both}
 .aiinv-card{position:relative;width:100%;max-width:380px;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:24px;padding:26px 22px 16px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);animation:aiinvUp .5s cubic-bezier(.2,.9,.3,1.2) both}
@@ -2271,6 +2282,60 @@ function pageMain() {
     const st = document.getElementById("s-aistatus"), P = s.usage.p[s.provider];   // the AI settings row in Settings
     if (st) st.textContent = s.hasKey ? `${AI_PN[s.provider]} — ${s.model[s.provider]}${P && P.calls ? ` — ${aiFmtN(P.in + P.out)} tokens` : ""}` : CT.aiNone;
   };
+
+  // ── pull down at the top to refresh (app-blueprints · pull-to-refresh 1.1.0) ── ES5, no backticks
+  // o.canStart(): may a pull start now (no sheet, launch screen or task in progress)? o.refresh(done): start refreshing and
+  // call done() once the new data is on screen. o.skip: where a pull never starts (default: form fields). o.text: the three
+  // labels in the app's language, { pull, release, refreshing } (default: English). Returns { done }.
+  function pullToRefresh(o) {
+    var TH = o.threshold || 75, MAX = 150, SAFETY = 20000;
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var X = o.text || {}, PULL = X.pull || 'Pull to refresh', RELEASE = X.release || 'Release to refresh', BUSY = X.refreshing || 'Refreshing…';
+    var ptr = document.createElement('div'); ptr.id = 'ptr'; ptr.setAttribute('aria-hidden', 'true');
+    ptr.innerHTML = '<span class="ptri">↓</span><span class="ptrt"></span>';
+    document.body.appendChild(ptr);
+    var icon = ptr.querySelector('.ptri'), label = ptr.querySelector('.ptrt'); label.textContent = PULL;
+    var y0 = null, x0 = 0, dist = 0, armed = false, busy = false, timer = null;
+    function atTop() { return (window.scrollY || document.documentElement.scrollTop || 0) <= 0; }
+    function reset() {
+      y0 = null; dist = 0; armed = false; busy = false; clearTimeout(timer);
+      ptr.className = ''; ptr.style.transform = ''; ptr.style.opacity = 0; icon.style.transform = ''; icon.textContent = '↓'; label.textContent = PULL;
+    }
+    function done() { if (busy) reset(); }
+    document.addEventListener('touchstart', function (e) {
+      if (busy || !atTop() || !o.canStart() || (e.target.closest && e.target.closest(o.skip || 'input,textarea,select,[contenteditable]'))) { y0 = null; return; }
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dist = 0;
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (y0 == null) return;
+      var dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+      if (!atTop() || dy <= 0 || dx > dy) { reset(); return; }   // scrolled, pushed back up, or a sideways swipe
+      dist = Math.min(MAX, dy * 0.6);
+      var p = Math.min(1, dist / TH);
+      ptr.style.transform = 'translate(-50%,' + Math.round(dist - 50) + 'px)'; ptr.style.opacity = Math.min(1, p * 1.3);
+      if (!reduce) icon.style.transform = 'rotate(' + Math.round(p * 180) + 'deg)';
+      var ready = dist >= TH;
+      if (ready !== armed) { armed = ready; ptr.classList.toggle('ready', armed); label.textContent = armed ? RELEASE : PULL; }
+    }, { passive: true });
+    document.addEventListener('touchend', function () {
+      if (y0 == null) return;
+      y0 = null;
+      if (!armed) { reset(); return; }
+      armed = false; busy = true; ptr.classList.remove('ready'); ptr.classList.add('busy');
+      icon.style.transform = ''; icon.textContent = '↻'; label.textContent = BUSY;
+      ptr.style.transform = 'translate(-50%,18px)'; ptr.style.opacity = 1;
+      timer = setTimeout(reset, SAFETY);   // never left spinning, whatever happens on the other side
+      o.refresh(done);
+    }, { passive: true });
+    document.addEventListener('touchcancel', function () { if (!busy) reset(); }, { passive: true });
+    return { done: done };
+  }
+  // This app's rules (pull-to-refresh, Step 3): the screens its Refresh button serves, never over anything, one refresh at a time
+  pullToRefresh({
+    canStart: function () { return !document.body.classList.contains("locked") && !document.body.classList.contains("open-sheet") && !(document.querySelector("#splash:not(.gone), .sheet.open, #cfgsheet.open, #aisheet.open") || document.getElementById("upd") || document.getElementById("aiinv")); },
+    text: D.lang === "lt" ? { pull: "Patraukite, kad atnaujintumėte", release: "Paleiskite, kad atnaujintumėte", refreshing: "Atnaujinama…" } : null,
+    refresh: function (done) { var b = document.getElementById("refresh"); if (b) b.classList.add("busy"); call("refresh").catch(function () { if (b) b.classList.remove("busy"); done(); }); }   // the page is rebuilt with the new data, which takes the pill with it
+  });
 
   // ── AI invitation (app-blueprints · ai-invitation) ── ES5, no backticks, as the blueprint writes it.
   // Dienynas+: the fixed text follows the app language (the blueprint's English words, or Lithuanian);
