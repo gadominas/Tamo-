@@ -225,6 +225,7 @@ h2{font-weight:700;letter-spacing:-.035em}
 .hw{border-left:4px solid #60A5FA;background:#F8FAFC;border-radius:10px;padding:9px 11px;margin-bottom:9px;display:flex;flex-direction:column;gap:2px}
 .hw b{font-size:14.5px}.hw span{font-size:13.5px;color:var(--ink-2);line-height:1.35}
 .hw em{font-style:normal;align-self:flex-start;font-size:12px;font-weight:700;background:#FDE68A;color:#78350F;border-radius:6px;padding:1px 7px;margin-top:3px}
+.pn1 .hw{display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:1px;margin-bottom:7px;padding:8px 11px}.pn1 .hw b{grid-row:1}.pn1 .hw em{grid-row:1;grid-column:2;margin-top:1px}.pn1 .hw span{grid-column:1/-1}
 .unread{color:#B45309}
 .msg{display:flex;flex-direction:column;padding:9px 4px 9px 16px;border-bottom:1px solid var(--rule);position:relative}
 .msg.on::before{content:"";position:absolute;left:3px;top:15px;width:7px;height:7px;border-radius:50%;background:#2563EB}
@@ -238,7 +239,7 @@ h2{font-weight:700;letter-spacing:-.035em}
 .dn-go.press{transform:scale(.97)}
 .dn-foot{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){.pn,.dn-steps li,.dn-go{transition:none}}
-@media (max-width:420px){.dn{padding:18px 16px 14px}.dn-stage{height:320px}.dn-foot{flex-direction:column;gap:2px}.dn-steps{font-size:12px}}
+@media (max-width:420px){.dn{padding:18px 16px 14px}.dn-stage{height:336px}.dn-foot{flex-direction:column;gap:2px}.dn-steps{font-size:12px}}
 /* ── film: the one-minute promo (PROMO.md), shared ── */
 .promo{padding:clamp(64px,9vw,120px) 0 clamp(24px,4vw,48px)}
 .promo-head{max-width:760px;margin-bottom:clamp(28px,4vw,44px)}
@@ -294,7 +295,7 @@ h2{font-weight:700;letter-spacing:-.035em}
          playing by itself until they tap, then theirs. Plain HTML, CSS and JS here, with invented content, labelled as an example. -->
     <div class="dn" id="dn" aria-label="A live example of Dienynas+" data-p="0">
       <div class="dn-top">
-        <div><small id="dn-k">Thursday, October 29</small><h3 id="dn-h">Jonas's school day</h3></div>
+        <div><small id="dn-k">Thursday, October 29</small><h3 id="dn-h">Ugnė's school day</h3></div>
         <button class="replay" id="dn-replay" type="button">Replay</button>
       </div>
       <ol class="dn-steps" aria-label="Tabs"><li data-i="0">Today</li><li data-i="1">Homework</li><li data-i="2">Messages</li><li data-i="3">✦ Ask</li></ol>
@@ -306,12 +307,13 @@ h2{font-weight:700;letter-spacing:-.035em}
         <div class="pn pn1">
           <p class="lbl">Due tomorrow</p>
           <div class="hw"><b lang="lt">Lietuvių kalba ir literatūra</b><span lang="lt">Perskaityti pasaką „Eglė žalčių karalienė“ iki 5 skyriaus.</span><em>tomorrow</em></div>
-          <div class="hw"><b lang="lt">Matematika</b><span lang="lt">Paskaičiuoti trupmenų sudėtį ir atimtį: vadovėlis p. 48–49.</span><em>tomorrow</em></div>
+          <div class="hw"><b lang="lt">Matematika</b><span lang="lt">Pasikartoti trupmenų sudėtį ir atimtį: vadovėlis p. 48–49, 3–7 užd.</span><em>tomorrow</em></div>
+          <div class="hw"><b lang="lt">Muzika</b><span lang="lt">Išmokti dainos „Rudenėlis“ pirmą posmą.</span><em>tomorrow</em></div>
         </div>
         <div class="pn pn2">
-          <p class="lbl">Today · <b class="unread">2 unread</b></p>
+          <p class="lbl">Today · <b class="unread">1 unread</b></p>
           <div class="msg on"><b lang="lt">Ekskursija į Gamtos muziejų</b><span>Class teacher · 09:14</span></div>
-          <div class="msg on"><b lang="lt">Penktadienio pamokų laikas</b><span>School office · 07:48</span></div>
+          <div class="msg"><b lang="lt">Penktadienio pamokų laikas</b><span>School office · 07:48</span></div>
           <div class="msg"><b lang="lt">Kontrolinis darbas penktadienį</b><span>Maths teacher · yesterday</span></div>
         </div>
         <div class="pn pn3">
@@ -368,7 +370,7 @@ h2{font-weight:700;letter-spacing:-.035em}
   <div class="wrap">
     <div class="story-head">
       <h2>A week of school, calmly</h2>
-      <p class="lead">Laura has a son in fourth grade and five minutes here and there. An invented example, told with the app's real screens.</p>
+      <p class="lead">Laura has two children at school, Ugnė in fifth grade and Jonas in second, and five minutes here and there. An invented example, told with the app's real screens.</p>
     </div>
     <div class="story-grid">
       <div class="stage" aria-hidden="true">
@@ -382,17 +384,17 @@ h2{font-weight:700;letter-spacing:-.035em}
         </div></div>
       </div>
       <ol class="steps" id="steps">
-        <li class="step on" data-s="0"><time>Thursday, 7:45</time><h3>The day at a glance, before school</h3>
-          <p>Laura opens Dienynas+ over breakfast. The lesson on now, the rest of Jonas's day and what to get ready for tomorrow, on one page.</p>
+        <li class="step on" data-s="0"><time>Thursday, 10:30</time><h3>The day at a glance, over coffee</h3>
+          <p>Laura opens Dienynas+ on a break at work. The lesson Ugnė is in now, the rest of her day and what to get ready for tomorrow, on one page.</p>
           <img class="inline-shot" width="390" height="844" src="assets/screens/01-today.webp" alt="Today: the lesson on now, the day, and what to prepare for tomorrow" loading="lazy"></li>
         <li class="step" data-s="1"><time>16:30</time><h3>What is due, in order</h3>
           <p>Overdue work in red, work due soon highlighted, and the teacher's file a tap away.</p>
           <img class="inline-shot" width="390" height="844" src="assets/screens/03-homework.webp" alt="Homework sorted by due date" loading="lazy"></li>
         <li class="step" data-s="2"><time>18:10</time><h3>Two messages, not a pile</h3>
-          <p>Messages per day for the last week; the yellow part of each bar is what she hasn't read.</p>
+          <p>Back home, she pulls the page down from the top to load the latest from TAMO. Messages per day for the last week; the yellow part of each bar is what she hasn't read.</p>
           <img class="inline-shot" width="390" height="844" src="assets/screens/05-messages.webp" alt="A week of messages per day, unread in yellow" loading="lazy"></li>
         <li class="step" data-s="3"><time>21:00</time><h3>Any tests coming?</h3>
-          <p>She asks in English, Jonas's teacher writes in Lithuanian. Ask answers only from what TAMO holds, with the dates.</p>
+          <p>She asks in English; Ugnė's teachers write in Lithuanian. Ask answers only from what TAMO holds, with the dates.</p>
           <img class="inline-shot" width="390" height="844" src="assets/screens/02-ask.webp" alt="Ask about the week: three tests with dates" loading="lazy"></li>
         <li class="step" data-s="4"><time>Friday</time><h3>How maths is going</h3>
           <p>Subject averages for the last thirty days, on the school's own grade scale.</p>
@@ -500,9 +502,9 @@ await eval("(async () => {" + code + "\n})()");</div></div></li>
   //    shows it still, ready to tap. GrillIt's is the reference (a question, its recommended answer, the card filling up).
   var dn = $('#dn'), dgo = $('#dn-go'), dk = $('#dn-k'), dh = $('#dn-h');
   var DN = [
-    { k: 'Thursday, October 29', h: "Jonas's school day", go: 'Homework' },
-    { k: 'Homework', h: 'Two things for tomorrow', go: 'Messages' },
-    { k: 'Messages', h: 'Two new from school', go: '✦ Ask about tests' },
+    { k: 'Thursday, October 29', h: "Ugnė's school day", go: 'Homework' },
+    { k: 'Homework', h: 'Three things for tomorrow', go: 'Messages' },
+    { k: 'Messages', h: 'Two from school today', go: '✦ Ask about tests' },
     { k: '✦ Ask', h: 'Answers only from TAMO', go: 'Start again' }
   ];
   var dp = 0, dauto = !reduce, dtimer = null;
