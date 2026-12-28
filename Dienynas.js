@@ -30,7 +30,7 @@ const SESSION_TTL_MIN = 25;
 
 
 // This build's version. When releasing, bump it and add a matching entry to releases.json.
-const VERSION = '1.16.0';
+const VERSION = '1.17.0';
 const APP_ID = 'dienynasplus';   // unique per app, never changes
 const REPO_RAW = 'https://raw.githubusercontent.com/gadominas/Tamo-/master/';
 const SCRIPT_FILE = 'Dienynas.js';   // the script's file name in the repository
@@ -61,6 +61,7 @@ const BLUEPRINTS = [
   { id: 'ai-invitation', name: 'AI invitation', version: '1.2.2', since: '1.15.0' },
   { id: 'usage-analytics', name: 'Anonymous usage analytics', version: '1.1.1', since: '1.15.0' },
   { id: 'pull-to-refresh', name: 'Pull to refresh', version: '1.1.0', since: '1.16.0' },
+  { id: 'portrait-only', name: 'Portrait only', version: '1.0.0', since: '1.17.0' },
 ];
 // What each blueprint is, shown when a Built with row is tapped (settings blueprint, Step 9).
 // Written by `node tools/about.js` in app-blueprints from the versions in BLUEPRINTS; never edit by hand.
@@ -74,6 +75,7 @@ const BLUEPRINT_ABOUT = {
   'ai-invitation': { what: "A short card that shows what AI adds to this app.", does: "While no AI key is set, it names three things AI can do here and takes you straight to adding a key; it comes back every few days at most, and Don't remind me again ends it.", drives: "The invitation at launch, and the hand-over to Settings › AI settings.", why: "Features that need a key are hidden without one, so they are easy to miss; this shows them without nagging or covering anything else." },
   'usage-analytics': { what: "Optional, anonymous counts of which features get used.", does: "Only after you say yes, it sends counts and fixed choices, never names, text, links or keys; turning it off stops sending and forgets the install ID.", drives: "The one-time question on the main page and Settings › Privacy.", why: "It shows what to improve next without collecting anything personal." },
   'pull-to-refresh': { what: "Pull the screen down from the top to load the latest data, as in any iPhone app.", does: "A small pill follows your finger, says when to let go, spins while the app fetches, and goes away once the new data is on screen.", drives: "The app's main screens; never a sheet, the launch screen, or a task that mustn't be interrupted.", why: "Without it you'd have to find a refresh button every time you want to check for something new." },
+  'portrait-only': { what: "The app stays upright: turn your iPhone or iPad sideways and the screen doesn't turn with it.", does: "When the device turns, the app turns the other way, so it stays upright in your hand, at the place you were, as if rotation were locked.", drives: "Every screen of the app, its sheets and its launch screen; not iOS's own keyboard, prompts and share sheet, which turn with the device.", why: "The app is laid out for portrait; sideways it would squeeze into a wide, short window and lose your place." },
 };
 
 const K = {
@@ -1299,9 +1301,9 @@ const CSS = `
 #aisheet.open{transform:none;visibility:visible;transition:transform .28s ease}
 #aisheet *{box-sizing:border-box}
 #aisheet button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;-webkit-appearance:none;appearance:none;touch-action:manipulation}
-#aisheet .sh-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:var(--ai-paper);border-bottom:1px solid var(--ai-rule)}
+#aisheet .sh-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + var(--sat)) 16px 10px;background:var(--ai-paper);border-bottom:1px solid var(--ai-rule)}
 #aisheet .sh-head h2{margin:0;font-size:22px;font-weight:700}
-#aisheet .sh-body{padding:4px 16px calc(28px + env(safe-area-inset-bottom,0px));max-width:680px;margin:0 auto}
+#aisheet .sh-body{padding:4px 16px calc(28px + var(--sab));max-width:680px;margin:0 auto}
 #aisheet .link{color:var(--ai-signal);font-weight:600;font-size:17px;padding:8px 0 8px 12px}
 #aisheet .hint{font-size:14px;color:var(--ai-muted);margin:12px 0 0}
 #aisheet .muted{color:var(--ai-muted)} #aisheet .small{font-size:13px} #aisheet .pad{padding:4px 0 8px;margin:0}
@@ -1336,7 +1338,7 @@ const CSS = `
 #aisheet .utab th{text-align:left;font-weight:600;color:var(--ai-muted);padding:4px 4px 4px 0;border-bottom:1px solid var(--ai-rule)}
 #aisheet .utab td{padding:6px 4px 6px 0;border-bottom:1px solid var(--ai-rule);word-break:break-word}
 #aisheet .utab th:not(:first-child),#aisheet .utab td:not(:first-child){text-align:right;white-space:nowrap}
-#aitoast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:61;transform:translate(-50%,20px);opacity:0;visibility:hidden;max-width:90vw;padding:10px 16px;border-radius:18px;background:var(--ink);color:var(--paper);font:14px/1.35 -apple-system,system-ui,sans-serif;text-align:center;pointer-events:none;transition:transform .25s,opacity .25s,visibility 0s linear .25s}
+#aitoast{position:fixed;left:50%;bottom:calc(24px + var(--sab));z-index:61;transform:translate(-50%,20px);opacity:0;visibility:hidden;max-width:calc(90 * var(--pvw));padding:10px 16px;border-radius:18px;background:var(--ink);color:var(--paper);font:14px/1.35 -apple-system,system-ui,sans-serif;text-align:center;pointer-events:none;transition:transform .25s,opacity .25s,visibility 0s linear .25s}
 #aitoast.on{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .25s,opacity .25s}
 .badge-ai{display:inline-block;font-size:12px;font-weight:700;color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent);border-radius:6px;padding:2px 8px}
 .badge-ex{display:inline-block;font-size:12px;font-weight:600;color:var(--muted);border:1px dashed var(--muted);border-radius:6px;padding:1px 8px}
@@ -1354,12 +1356,12 @@ body.d-tiny{--rowpad:7px 12px;--lessonpad:6px 12px;--gap:10px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--paper);color:var(--ink);touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none}
 .body,.text,.detail p{-webkit-user-select:text;user-select:text}
-body{font:calc(16px * var(--ts))/1.4 var(--sans);padding:0 0 calc(78px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+body{font:calc(16px * var(--ts))/1.4 var(--sans);padding:0 0 calc(78px + var(--sab));-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
 .num{font-family:ui-rounded,"SF Pro Rounded",-apple-system,sans-serif;font-variant-numeric:tabular-nums}
-header.top{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 14px 8px 14px;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:padding .2s ease}
-.compact header.top{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px;border-bottom:1px solid var(--line)}
+header.top{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(14px + var(--sat)) 14px 8px 14px;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:padding .2s ease}
+.compact header.top{padding-top:calc(6px + var(--sat));padding-bottom:6px;border-bottom:1px solid var(--line)}
 .kids{display:flex;align-items:center;gap:10px;min-width:0;flex:1;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:7px;margin:-7px}
 .kids::-webkit-scrollbar{display:none}
 .kid{display:flex;align-items:center;gap:8px;flex:none;border-radius:999px;padding:0;text-align:left;min-width:0}
@@ -1367,8 +1369,8 @@ header.top{position:sticky;top:0;z-index:6;display:flex;align-items:center;justi
 .kid:not(.on) .av{width:38px;height:38px;font-size:14px;opacity:.6}
 .kid.on .av{box-shadow:0 0 0 2px var(--paper),0 0 0 4.5px var(--blue)}
 .kn{display:flex;flex-direction:column;min-width:0;line-height:1.25;overflow:hidden;transition:opacity .2s ease}
-.kn b{font-family:var(--display);font-size:calc(15px * var(--ts));font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw}
-.kn small{font-size:calc(12.5px * var(--ts));color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42vw;max-height:3em;transition:max-height .2s ease,opacity .2s ease}
+.kn b{font-family:var(--display);font-size:calc(15px * var(--ts));font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(42 * var(--pvw))}
+.kn small{font-size:calc(12.5px * var(--ts));color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(42 * var(--pvw));max-height:3em;transition:max-height .2s ease,opacity .2s ease}
 .kid:not(.on) .kn{display:none}
 /* several children: photos only, three or four fit beside the buttons */
 .kids.multi{gap:8px}
@@ -1482,14 +1484,14 @@ h2 small{font-size:calc(14px * var(--ts));font-weight:500;color:var(--muted)}
 .avg .fill{height:100%;border-radius:4px}
 .avg .v{width:40px;text-align:right;font-weight:800;font-size:calc(17px * var(--ts))}
 /* Tab bar */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + var(--sab))}
 nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:calc(11px * var(--ts));font-weight:600;color:var(--faint);position:relative;padding:4px 0}
 nav.tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs button.on{color:var(--blue)}
 nav.tabs .badge{position:absolute;top:0;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:calc(11px * var(--ts));font-weight:700;border-radius:9px;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center}
 /* Sheet */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:10}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:16px 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s;z-index:11}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:calc(88 * var(--pvh));overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:16px 18px calc(24px + var(--sab));transform:translateY(100%);visibility:hidden;transition:transform .25s ease,visibility 0s linear .25s;z-index:11}
 .open-sheet .scrim{display:block}
 .open-sheet .sheet{transform:none;visibility:visible;transition:transform .25s ease}
 .sheet .x{float:right;font-weight:600;color:var(--blue)}
@@ -1502,7 +1504,7 @@ footer{color:var(--faint);font-size:calc(12.5px * var(--ts));text-align:center;m
 /* Ask */
 .icon-btn.on{background:var(--blue);border-color:var(--blue)}
 .icon-btn.on svg{stroke:#fff}
-.askwrap{display:flex;flex-direction:column;min-height:calc(100vh - 190px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.askwrap{display:flex;flex-direction:column;min-height:calc(calc(100 * var(--pvh)) - 190px - var(--sat) - var(--sab))}
 .chat{flex:1;display:flex;flex-direction:column;gap:10px;padding-top:14px}
 .intro{color:var(--muted);font-size:calc(15px * var(--ts));margin:2px 4px 12px}
 .sugg{display:flex;flex-wrap:wrap;gap:8px}
@@ -1526,7 +1528,7 @@ footer{color:var(--faint);font-size:calc(12.5px * var(--ts));text-align:center;m
 .lnk{color:var(--blue);font-weight:600;font-size:calc(14px * var(--ts))}
 .lnk.red{color:var(--red)}
 #upd{position:fixed;inset:0;z-index:48;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}
-.updp{width:100%;max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:20px 18px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.updp{width:100%;max-height:calc(92 * var(--pvh));overflow:auto;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:20px 18px calc(16px + var(--sab));display:flex;flex-direction:column;gap:8px}
 .updtag{align-self:flex-start;background:var(--blue);color:var(--paper);font-size:calc(12px * var(--ts));font-weight:800;padding:4px 10px;border-radius:999px}
 .updt{margin:6px 0 0;font:800 calc(22px * var(--ts))/1.2 ui-rounded,"SF Pro Rounded",-apple-system,sans-serif}
 .upds{color:var(--muted);font-size:calc(14px * var(--ts))}
@@ -1547,7 +1549,7 @@ footer{color:var(--faint);font-size:calc(12.5px * var(--ts));text-align:center;m
 .keyrow input{flex:1;min-width:0;font:16px -apple-system,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);-webkit-user-select:text;user-select:text}
 .keyrow button,.newchat{background:var(--ink);color:var(--card);border-radius:12px;padding:10px 14px;font-weight:700}
 .newchat{background:var(--chip);color:var(--ink);font-size:calc(14px * var(--ts));padding:6px 12px;border-radius:999px}
-.composer{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:flex-end;padding:12px 0 8px;background:linear-gradient(to bottom,transparent,var(--paper) 35%)}
+.composer{position:sticky;bottom:calc(72px + var(--sab));display:flex;gap:8px;align-items:flex-end;padding:12px 0 8px;background:linear-gradient(to bottom,transparent,var(--paper) 35%)}
 .composer textarea{flex:1;font:16px/1.35 -apple-system,"SF Pro Text",sans-serif;padding:10px 14px;border-radius:21px;border:1px solid var(--line);background:var(--card);color:var(--ink);resize:none;height:44px;max-height:130px;-webkit-user-select:text;user-select:text;outline:none}
 .composer textarea:focus{border-color:var(--blue)}
 .composer .send{width:44px;height:44px;border-radius:22px;background:var(--blue);display:grid;place-items:center;flex:none}
@@ -1610,7 +1612,7 @@ body.d-tiny .lesson .when{display:inline;margin-left:6px}
 #bpabout.open{pointer-events:auto}
 .bp-dim{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .2s}
 #bpabout.open .bp-dim{opacity:1}
-.bp-card{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--paper);color:var(--ink);border-top:1px solid var(--rule);border-radius:20px 20px 0 0;padding:18px 20px calc(env(safe-area-inset-bottom) + 28px);transform:translateY(102%);transition:transform .28s ease}
+.bp-card{position:absolute;left:0;right:0;bottom:0;max-height:calc(86 * var(--pvh));overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--paper);color:var(--ink);border-top:1px solid var(--rule);border-radius:20px 20px 0 0;padding:18px 20px calc(var(--sab) + 28px);transform:translateY(102%);transition:transform .28s ease}
 #bpabout.open .bp-card{transform:none}
 .bp-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
 .bp-top .grow{flex:1;min-width:0}
@@ -1621,9 +1623,9 @@ body.d-tiny .lesson .when{display:inline;margin-left:6px}
 @media (prefers-reduced-motion: reduce){.bp-card,.bp-dim{transition:none}}
 #cfgsheet.open{transform:none;visibility:visible;transition:transform .28s ease}
 #cfgsheet button{font:inherit;color:inherit;background:none;border:0;border-radius:0;padding:0;font-weight:inherit;cursor:pointer;text-align:inherit}
-#cfgsheet .sh-head{position:sticky;top:0;z-index:2;background:var(--paper);display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) 18px 12px;border-bottom:1px solid var(--rule)}
+#cfgsheet .sh-head{position:sticky;top:0;z-index:2;background:var(--paper);display:flex;justify-content:space-between;align-items:center;padding:calc(var(--sat) + 14px) 18px 12px;border-bottom:1px solid var(--rule)}
 #cfgsheet .sh-head h2{font:700 calc(24px * var(--ts))/1 var(--display);margin:0}
-#cfgsheet .sh-body{padding:16px 18px calc(env(safe-area-inset-bottom) + 40px);max-width:680px;margin:0 auto}
+#cfgsheet .sh-body{padding:16px 18px calc(var(--sab) + 40px);max-width:680px;margin:0 auto}
 #cfgsheet .link{color:var(--signal);font-weight:600;font-size:16px}
 #cfgsheet .link.small{font-size:calc(14px * var(--ts))}
 #cfgsheet .hint{font-size:calc(13px * var(--ts));color:var(--muted);margin:8px 2px 0}
@@ -1691,7 +1693,7 @@ body.d-tiny .lesson .when{display:inline;margin-left:6px}
 /* AI invitation (app-blueprints · ai-invitation): above Settings and the AI sheet, below the update sheet and the launch screen */
 /* Pull to refresh (app-blueprints · pull-to-refresh 1.1.0), in the app's palette */
 :root{--ptr-bg:var(--sheet);--ptr-fg:var(--ink);--ptr-accent:var(--signal)}
-#ptr{position:fixed;left:50%;top:env(safe-area-inset-top,0px);transform:translate(-50%,-60px);opacity:0;z-index:30;display:flex;align-items:center;gap:8px;background:var(--ptr-bg);color:var(--ptr-fg);padding:9px 15px;border-radius:999px;font-size:calc(13px * var(--ts,1));font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.28);pointer-events:none;transition:opacity .15s}
+#ptr{position:fixed;left:50%;top:var(--sat);transform:translate(-50%,-60px);opacity:0;z-index:30;display:flex;align-items:center;gap:8px;background:var(--ptr-bg);color:var(--ptr-fg);padding:9px 15px;border-radius:999px;font-size:calc(13px * var(--ts,1));font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.28);pointer-events:none;transition:opacity .15s}
 #ptr .ptri{display:inline-block;font-size:calc(16px * var(--ts,1));line-height:1}
 #ptr.ready{color:var(--ptr-accent)}
 #ptr.busy{transition:transform .2s,opacity .15s}
@@ -3085,10 +3087,124 @@ const BOOT_TEXT = () => (LANG() === "lt"
 // The page shell. It never contains the diary: the page goes on screen first, shows "Loading your diary…",
 // receives the chat in pieces (window.__parts), then window.__boot(state) starts it (recipe · safe-startup).
 // It may read settings (look, language), which are loaded before every branch.
+// Portrait only (app-blueprints · portrait-only 1.0.0), generated from portrait-head.html by tools/portrait-snippet.js.
+// Paste above buildHTML() and put ${PORTRAIT_HEAD} in the <head> of every page the app builds, right after the viewport
+// <meta> and before any other <style> or <script>. Never edit it by hand: change portrait-head.html and regenerate.
+const PORTRAIT_HEAD = [
+  "<style>",
+  "/* Portrait only (app-blueprints · portrait-only): sideways, <html> turns the other way and stays upright on the phone,",
+  "   and <body> becomes the page's scroller inside it, so position:fixed parts (sheets, bars, toasts) stay put while it scrolls.",
+  "   --sat --sab --sal --sar: the safe-area insets on the page's own top, bottom, left and right; --pvh --pvw: 1% of the",
+  "   page's own height and width. Use them in place of env(safe-area-inset-*) and vh/vw, which follow the glass. */",
+  "html{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--pvh:1vh;--pvw:1vw}",
+  "html[data-rot]{width:100vh;height:100vw;overflow:hidden;transform-origin:0 0;--pvh:1vw;--pvw:1vh}",
+  "html[data-rot=\"90\"]{transform:rotate(-90deg) translateX(-100%);--sat:env(safe-area-inset-left,0px);--sab:env(safe-area-inset-right,0px);--sal:env(safe-area-inset-bottom,0px);--sar:env(safe-area-inset-top,0px)}",
+  "html[data-rot=\"-90\"]{transform:rotate(90deg) translateY(-100%);--sat:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-left,0px);--sal:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-bottom,0px)}",
+  "html[data-rot] body{box-sizing:border-box;height:100%;min-height:0;margin:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}",
+  "</style>",
+  "<script>",
+  "// Portrait only (app-blueprints · portrait-only). Scriptable can't lock its window's orientation and iOS doesn't let a",
+  "// page lock it, so when the phone turns sideways <html> turns the other way (data-rot on <html>, the CSS above) and",
+  "// stays upright on the phone, as if rotation were locked. While it's turned, the page still sees a portrait world:",
+  "// touch and mouse coordinates, getBoundingClientRect(), elementFromPoint(), innerWidth/innerHeight and the window's",
+  "// scrolling (scrollY, scrollTo, scroll events, document.scrollingElement) are all in the upright page's terms, so the",
+  "// app's own code needs no changes. Runs first in <head>; ES5, no backticks, no template placeholders.",
+  "(function () {",
+  "  var W = window, D = document, H = D.documentElement;",
+  "  if (W.__portrait) return;",
+  "  function desc(o, k) { for (var p = o; p; p = Object.getPrototypeOf(p)) { var d = Object.getOwnPropertyDescriptor(p, k); if (d) return d; } return null; }",
+  "  function reader(o, k) { var d = desc(o, k); return !d ? function () { return 0; } : d.get ? function () { return d.get.call(o); } : function () { return d.value; }; }",
+  "  function def(o, k, d) { try { d.configurable = true; Object.defineProperty(o, k, d); return true; } catch (e) { return false; } }",
+  "  var real = {",
+  "    w: reader(W, 'innerWidth'), h: reader(W, 'innerHeight'),",
+  "    angle: function () {",
+  "      var a = W.screen && screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : (typeof W.orientation === 'number' ? W.orientation : 0);",
+  "      return ((a % 360) + 360) % 360;",
+  "    }",
+  "  };",
+  "  var rot = '', pos = 0, busy = false;",
+  "  var seGet = (desc(D, 'scrollingElement') || {}).get, stD = desc(Element.prototype, 'scrollTop') || desc(H, 'scrollTop');",
+  "  var sX = reader(W, 'scrollX'), sY = reader(W, 'scrollY'), wScrollTo = W.scrollTo, wScrollBy = W.scrollBy;",
+  "  function docScroller() { return (seGet && seGet.call(D)) || H; }",
+  "  function scroller() { return rot && D.body ? D.body : docScroller(); }",
+  "  // a point on the glass → the same point on the upright page, and back",
+  "  function pt(x, y) { var w = real.w(), h = real.h(); return rot === '90' ? { x: h - y, y: x } : rot === '-90' ? { x: y, y: w - x } : { x: x, y: y }; }",
+  "  function glass(x, y) { var w = real.w(), h = real.h(); return rot === '90' ? { x: y, y: h - x } : rot === '-90' ? { x: w - y, y: x } : { x: x, y: y }; }",
+  "  function rect(x, y, w, h) { return W.DOMRect ? new DOMRect(x, y, w, h) : { x: x, y: y, left: x, top: y, width: w, height: h, right: x + w, bottom: y + h }; }",
+  "",
+  "  // touches and clicks arrive in the page's terms",
+  "  function turnEvents(proto) {",
+  "    if (!proto) return;",
+  "    var cx = desc(proto, 'clientX'), cy = desc(proto, 'clientY'), px = desc(proto, 'pageX'), py = desc(proto, 'pageY');",
+  "    if (!cx || !cx.get || !cy || !cy.get) return;",
+  "    var at = function (e) { return pt(cx.get.call(e), cy.get.call(e)); };",
+  "    def(proto, 'clientX', { enumerable: true, get: function () { return rot ? at(this).x : cx.get.call(this); } });",
+  "    def(proto, 'clientY', { enumerable: true, get: function () { return rot ? at(this).y : cy.get.call(this); } });",
+  "    if (px && px.get) def(proto, 'pageX', { enumerable: true, get: function () { return rot ? at(this).x + D.body.scrollLeft : px.get.call(this); } });",
+  "    if (py && py.get) def(proto, 'pageY', { enumerable: true, get: function () { return rot ? at(this).y + D.body.scrollTop : py.get.call(this); } });",
+  "  }",
+  "  turnEvents(W.MouseEvent && MouseEvent.prototype);",
+  "  turnEvents(W.Touch && Touch.prototype);",
+  "",
+  "  // boxes and hit-testing in the page's terms",
+  "  var gbr = Element.prototype.getBoundingClientRect;",
+  "  Element.prototype.getBoundingClientRect = function () {",
+  "    var r = gbr.apply(this, arguments);",
+  "    if (!rot) return r;",
+  "    var w = real.w(), h = real.h();",
+  "    return rot === '90' ? rect(h - r.bottom, r.left, r.height, r.width) : rect(r.top, w - r.right, r.height, r.width);",
+  "  };",
+  "  var efp = D.elementFromPoint;",
+  "  if (efp) D.elementFromPoint = function (x, y) { if (rot) { var g = glass(x, y); x = g.x; y = g.y; } return efp.call(D, x, y); };",
+  "",
+  "  // the window's size and scrolling are the page's",
+  "  def(W, 'innerWidth', { get: function () { return rot ? real.h() : real.w(); } });",
+  "  def(W, 'innerHeight', { get: function () { return rot ? real.w() : real.h(); } });",
+  "  def(W, 'scrollY', { get: function () { return rot ? D.body.scrollTop : sY(); } });",
+  "  def(W, 'pageYOffset', { get: function () { return rot ? D.body.scrollTop : sY(); } });",
+  "  def(W, 'scrollX', { get: function () { return rot ? D.body.scrollLeft : sX(); } });",
+  "  def(W, 'pageXOffset', { get: function () { return rot ? D.body.scrollLeft : sX(); } });",
+  "  W.scrollTo = W.scroll = function () { return rot ? D.body.scrollTo.apply(D.body, arguments) : wScrollTo.apply(W, arguments); };",
+  "  W.scrollBy = function () { return rot ? D.body.scrollBy.apply(D.body, arguments) : wScrollBy.apply(W, arguments); };",
+  "  if (seGet) def(D, 'scrollingElement', { get: function () { return scroller(); } });",
+  "  if (stD && stD.get) def(H, 'scrollTop', { get: function () { return rot ? D.body.scrollTop : stD.get.call(H); }, set: function (v) { if (rot) D.body.scrollTop = v; else stD.set.call(H, v); } });",
+  "",
+  "  // the body's scroll is the window's: relay it, and remember where the reader is so a turn keeps the place",
+  "  D.addEventListener('scroll', function (e) {",
+  "    if (busy) return;",
+  "    var s = scroller();",
+  "    if ((real.w() > real.h()) === !!rot && (e.target === D || e.target === s)) pos = s.scrollTop;   // not mid-turn",
+  "    if (rot && e.target === D.body) { busy = true; try { D.dispatchEvent(new Event('scroll', { bubbles: true })); } catch (x) {} busy = false; }",
+  "  }, true);",
+  "",
+  "  function apply() {",
+  "    var a = real.angle(), side = real.w() > real.h() && (a === 90 || a === 270), r = side ? (a === 90 ? '90' : '-90') : '';",
+  "    if (r === rot) return;",
+  "    var keep = pos;",
+  "    rot = r;",
+  "    if (r) H.setAttribute('data-rot', r); else H.removeAttribute('data-rot');",
+  "    // turned, the window itself must not stay scrolled (it would shift the whole turned page off the glass): the body scrolls",
+  "    var put = function () { if (!D.body) return; busy = true; if (rot) { wScrollTo.call(W, 0, 0); D.body.scrollTop = keep; } else wScrollTo.call(W, 0, keep); busy = false; pos = keep; };",
+  "    put();",
+  "    if (W.requestAnimationFrame) requestAnimationFrame(put);",
+  "  }",
+  "  W.__portrait = { apply: apply, real: real, rot: function () { return rot; }, scroller: scroller, toPage: pt, toGlass: glass };",
+  "  // shared names other blueprints read (pull to refresh): the page's scroll position and a touch's point on the page",
+  "  W.__scrollTop = function () { return scroller().scrollTop; };",
+  "  W.__touchPoint = function (t) { return { x: t.clientX, y: t.clientY }; };",
+  "  apply();",
+  "  W.addEventListener('resize', apply);",
+  "  W.addEventListener('orientationchange', function () { apply(); setTimeout(apply, 120); });",
+  "  if (W.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', apply);",
+  "})();",
+  "</script>",
+].join('\n');
+
 function buildHTML() {
   const look = lookState(), B = BOOT_TEXT();
   return `<!doctype html><html data-theme="${look.shown}" data-font="${look.font}" style="--ts:${look.textSize}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+${PORTRAIT_HEAD}
 <style>${CSS}</style>${NO_ZOOM}</head><body class="d-${look.density}">
 ${splashHTML()}<div id="app"><div class="booting" role="status"><span class="busy-dot"></span>${B.loading}</div></div><div class="scrim"></div><div class="sheet" id="sheet"></div>
 <script>${SPLASH_JS}
@@ -3125,8 +3241,9 @@ window.__boot = function (st) {
 
 function messageHTML(title, message, buttons = []) {
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>${CSS}
-  .center{min-height:80vh;display:flex;flex-direction:column;justify-content:center;padding:24px}
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+${PORTRAIT_HEAD}<style>${CSS}
+  .center{min-height:calc(80 * var(--pvh));display:flex;flex-direction:column;justify-content:center;padding:24px}
   .btn{display:block;margin-top:12px;padding:13px;border-radius:14px;background:var(--ink);color:var(--card);font-weight:700;text-align:center;width:100%}
   .btn.alt{background:var(--chip);color:var(--ink)}</style>${NO_ZOOM}</head><body style="padding-bottom:0">
   ${splashHTML()}<script>${SPLASH_JS}</script>
